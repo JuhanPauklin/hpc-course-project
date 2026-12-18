@@ -171,11 +171,20 @@ def main() -> None:
     start_time = time.perf_counter()
     processed_samples = 0
 
+    if rank == 0:
+        print(
+            f"Training started: epochs={args.epochs}, batches_per_epoch={len(train_loader)}, "
+            f"global_batch_size={args.global_batch_size}, processes={world_size}, device={device}",
+            flush=True,
+        )
+
     for epoch in range(args.epochs):
         if train_sampler is not None:
             train_sampler.set_epoch(epoch)
         model.train()
-        for images, labels in train_loader:
+        epoch_start_time = time.perf_counter()
+        progress_interval = max(1, len(train_loader) // 10)
+        for step, (images, labels) in enumerate(train_loader, start=1):
             images = images.to(device, non_blocking=device.type == "cuda")
             labels = labels.to(device, non_blocking=device.type == "cuda")
             optimizer.zero_grad(set_to_none=True)
@@ -183,6 +192,15 @@ def main() -> None:
             loss.backward()
             optimizer.step()
             processed_samples += labels.size(0)
+            if rank == 0 and (step % progress_interval == 0 or step == len(train_loader)):
+                print(
+                    f"Epoch {epoch + 1}/{args.epochs} | "
+                    f"batch {step}/{len(train_loader)} | "
+                    f"loss={loss.item():.4f} | "
+                    f"epoch_elapsed={time.perf_counter() - epoch_start_time:.1f}s | "
+                    f"training_elapsed={time.perf_counter() - start_time:.1f}s",
+                    flush=True,
+                )
 
     if device.type == "cuda":
         torch.cuda.synchronize(device)

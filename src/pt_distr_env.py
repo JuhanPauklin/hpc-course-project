@@ -1,3 +1,5 @@
+# This file is taken from the UT HPC documentation:
+# https://docs.hpc.ut.ee/public/cluster/AI_examples/PyTorch_gpu/#pt_distr_envpy
 import os
 import hostlist
 
