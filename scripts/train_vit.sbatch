@@ -3,10 +3,11 @@
 #SBATCH --partition=gpu
 #SBATCH --nodes=1
 #SBATCH --time=01:00:00
+#SBATCH --cpus-per-task=8 \
 
 set -euo pipefail
 
-PROJECT_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+PROJECT_ROOT="${SLURM_SUBMIT_DIR:?Slurm did not set SLURM_SUBMIT_DIR}"
 GPU_COUNT="${1:?Usage: sbatch train_vit.sbatch <1|2|4>}"
 
 case "$GPU_COUNT" in
@@ -23,6 +24,8 @@ if [[ "${SLURM_NTASKS:-}" != "$GPU_COUNT" ]]; then
 fi
 
 cd "$PROJECT_ROOT"
+echo "Project directory: $PROJECT_ROOT"
+echo "Running as: $(id -un) (uid $(id -u))"
 mkdir -p outputs/job_outputs outputs/models
 
 export OMP_NUM_THREADS="${SLURM_CPUS_PER_TASK:-8}"
