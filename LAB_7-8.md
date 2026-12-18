@@ -83,9 +83,7 @@ Answer: Pattern 2: one process per GPU using `DistributedDataParallel`. I launch
 
 **d.** Verify your setup: start an interactive session inside your running job (for example, `srun --jobid=<jobid> --pty bash`) and run `nvidia-smi`. Attach a screenshot of the output showing **both GPUs in use** by your job.
 
-The screenshot is located at path: 
-
-/gpfs/space/projects/hpc-course/hpc_jpauklin/lab78/hpc-course-project/Screenshot 2026-12-18 133514.png
+![screenshot](Screenshot%202026-12-18%20133514.png)
 
 **e.** How do your processes/GPUs communicate (for example, NCCL, MPI)?
 
